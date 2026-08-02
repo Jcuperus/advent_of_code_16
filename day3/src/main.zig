@@ -2,6 +2,7 @@ const std = @import("std");
 const Io = std.Io;
 const puzzle = @import("puzzle.zig");
 const Triangle = @import("triangle.zig").Triangle;
+const parse_numbers = @import("triangle.zig").parse_numbers;
 
 pub fn main(init: std.process.Init) !void {
     const allocator = init.gpa;
@@ -15,13 +16,29 @@ pub fn main(init: std.process.Init) !void {
     defer puzzle_input.deinit();
     var valid_triangles: u16 = 0;
 
-    for (puzzle_input.lines) |line| {
-        const triangle = try Triangle.parse_str(line);
-        if (triangle.is_valid()) {
-            valid_triangles += 1;
+    // Part 1
+    // for (puzzle_input.lines) |line| {
+    //     const triangle = try Triangle.parse_str(line);
+    //     if (triangle.is_valid()) {
+    //         valid_triangles += 1;
+    //     }
+    // }
+
+    // Part 2
+    var row: usize = 0;
+    while (row < puzzle_input.lines.len) : (row += 3) {
+        const numbers1 = try parse_numbers(puzzle_input.lines[row]);
+        const numbers2 = try parse_numbers(puzzle_input.lines[row + 1]);
+        const numbers3 = try parse_numbers(puzzle_input.lines[row + 2]);
+
+        for (0..3) |i| {
+            const triangle = Triangle.init(numbers1[i], numbers2[i], numbers3[i]);
+            if (triangle.is_valid()) {
+                valid_triangles += 1;
+            }
         }
     }
 
     try stdout_writer.print("Found {d} valid lines\n", .{valid_triangles});
-    try stdout_writer.flush(); // Don't forget to flush!
+    try stdout_writer.flush();
 }

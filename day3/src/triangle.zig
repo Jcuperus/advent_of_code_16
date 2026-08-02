@@ -1,6 +1,19 @@
 const std = @import("std");
 const expectEqual = std.testing.expectEqual;
 
+pub fn parse_numbers(text: []const u8) ![3]u16 {
+    var part_iter = std.mem.tokenizeScalar(u8, text, ' ');
+    var side_numbers = [_]u16{ 0, 0, 0 };
+
+    for (0..side_numbers.len) |i| {
+        const num_str = part_iter.next().?;
+        const part_num = try std.fmt.parseInt(u16, num_str, 10);
+        side_numbers[i] = part_num;
+    }
+
+    return side_numbers;
+}
+
 pub const Triangle = struct {
     a: u16,
     b: u16,
@@ -15,24 +28,12 @@ pub const Triangle = struct {
     }
 
     pub fn parse_str(text: []const u8) !Triangle {
-        var part_iter = std.mem.splitScalar(u8, text, ' ');
-        var side_numbers = [_]u16{ 0, 0, 0 };
-
-        for (0..side_numbers.len) |i| {
-            while (part_iter.next()) |part_str| {
-                if (part_str.len == 0) continue;
-
-                const cleaned_part = std.mem.trim(u8, part_str, " ");
-                const part_num = try std.fmt.parseInt(u16, cleaned_part, 10);
-                side_numbers[i] = part_num;
-                break;
-            }
-        }
+        const numbers = try parse_numbers(text);
 
         return Triangle{
-            .a = side_numbers[0],
-            .b = side_numbers[1],
-            .c = side_numbers[2],
+            .a = numbers[0],
+            .b = numbers[1],
+            .c = numbers[2],
         };
     }
 
